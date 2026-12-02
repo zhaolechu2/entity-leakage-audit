@@ -1,0 +1,3 @@
+mode,n_compounds,n_rows,elapsed_seconds,python_peak_memory_mb,hardware_note
+full_audit_5_permutations,1000,10000,41.886126199999126,283.6318311691284,single local process; wall time is environment-specific
+input_validation_only,10000,100000,0.03092589999869233,12.532215118408203,single local process; wall time is environment-specific

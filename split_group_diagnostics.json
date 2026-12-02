@@ -1,0 +1,8 @@
+{
+  "n_scaffolds": 129,
+  "n_scaffold_singletons": 116,
+  "n_acyclic_compounds": 4,
+  "n_butina_clusters_cutoff_0.40": 137,
+  "n_butina_singletons_cutoff_0.40": 123,
+  "butina_test_fraction_with_neighbor_gt_0.40": 0.0
+}

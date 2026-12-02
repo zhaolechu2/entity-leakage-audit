@@ -1,0 +1,241 @@
+{
+  "schema_version": "0.3.0",
+  "configuration": {
+    "compound_id": "compound_id",
+    "smiles": "smiles",
+    "label": "label",
+    "n_splits": 5,
+    "n_permutations": 200,
+    "fingerprint_bits": 2048,
+    "fingerprint_radius": 2,
+    "seed": 20261030
+  },
+  "input": {
+    "n_rows": 240,
+    "n_compounds": 60,
+    "rows_per_compound_median": 4.0
+  },
+  "five_item_checklist": [
+    {
+      "item": "prediction_unit",
+      "status": "compound",
+      "executed": true
+    },
+    {
+      "item": "entity_level_negative_control",
+      "status": "completed",
+      "executed": true
+    },
+    {
+      "item": "validation_ladder",
+      "status": "random_row_and_entity_grouped",
+      "executed": true
+    },
+    {
+      "item": "minimum_reporting",
+      "status": "class_support_and_compound_level_metrics",
+      "executed": true
+    },
+    {
+      "item": "probability_audit",
+      "status": "brier_reported",
+      "executed": true
+    }
+  ],
+  "permutation_summary": [
+    {
+      "representation": "identity",
+      "split": "entity_grouped",
+      "auroc_mean": 0.5,
+      "auroc_sd": 0.0
+    },
+    {
+      "representation": "identity",
+      "split": "random_row",
+      "auroc_mean": 0.9999694444444444,
+      "auroc_sd": 0.00029045606356014816
+    },
+    {
+      "representation": "structure",
+      "split": "entity_grouped",
+      "auroc_mean": 0.47673611111111114,
+      "auroc_sd": 0.094461914788082
+    },
+    {
+      "representation": "structure",
+      "split": "random_row",
+      "auroc_mean": 0.7115083333333334,
+      "auroc_sd": 0.04241285601289915
+    }
+  ],
+  "leakage_diagnostics": [
+    {
+      "representation": "identity",
+      "n_paired_permutations": 200,
+      "random_row_auroc": {
+        "mean": 0.9999694444444444,
+        "sd": 0.00029045606356015375,
+        "q025": 0.9999999999999999,
+        "q975": 1.0
+      },
+      "entity_grouped_auroc": {
+        "mean": 0.5,
+        "sd": 0.0,
+        "q025": 0.5,
+        "q975": 0.5
+      },
+      "random_minus_grouped_auroc_gap": {
+        "mean": 0.49996944444444447,
+        "sd": 0.00029045606356015375,
+        "q025": 0.4999999999999999,
+        "q975": 0.5
+      },
+      "leakage_evidence": "strong",
+      "leakage_flag": true
+    },
+    {
+      "representation": "structure",
+      "n_paired_permutations": 200,
+      "random_row_auroc": {
+        "mean": 0.7115083333333332,
+        "sd": 0.04241285601289917,
+        "q025": 0.6332777777777777,
+        "q975": 0.8027916666666667
+      },
+      "entity_grouped_auroc": {
+        "mean": 0.47673611111111114,
+        "sd": 0.09446191478808197,
+        "q025": 0.2814861111111111,
+        "q975": 0.6441805555555556
+      },
+      "random_minus_grouped_auroc_gap": {
+        "mean": 0.23477222222222224,
+        "sd": 0.07719873371935226,
+        "q025": 0.07831944444444437,
+        "q975": 0.4030138888888889
+      },
+      "leakage_evidence": "strong",
+      "leakage_flag": true
+    }
+  ],
+  "split_overlap_diagnostics": [
+    {
+      "split": "random_row",
+      "fold": 1,
+      "n_train_compounds": 60,
+      "n_test_compounds": 35,
+      "n_overlapping_test_compounds": 35,
+      "test_compound_overlap_fraction": 1.0,
+      "n_test_rows": 48,
+      "n_test_rows_from_seen_compounds": 48,
+      "test_rows_from_seen_compounds_fraction": 1.0
+    },
+    {
+      "split": "random_row",
+      "fold": 2,
+      "n_train_compounds": 60,
+      "n_test_compounds": 38,
+      "n_overlapping_test_compounds": 38,
+      "test_compound_overlap_fraction": 1.0,
+      "n_test_rows": 48,
+      "n_test_rows_from_seen_compounds": 48,
+      "test_rows_from_seen_compounds_fraction": 1.0
+    },
+    {
+      "split": "random_row",
+      "fold": 3,
+      "n_train_compounds": 60,
+      "n_test_compounds": 31,
+      "n_overlapping_test_compounds": 31,
+      "test_compound_overlap_fraction": 1.0,
+      "n_test_rows": 48,
+      "n_test_rows_from_seen_compounds": 48,
+      "test_rows_from_seen_compounds_fraction": 1.0
+    },
+    {
+      "split": "random_row",
+      "fold": 4,
+      "n_train_compounds": 60,
+      "n_test_compounds": 33,
+      "n_overlapping_test_compounds": 33,
+      "test_compound_overlap_fraction": 1.0,
+      "n_test_rows": 48,
+      "n_test_rows_from_seen_compounds": 48,
+      "test_rows_from_seen_compounds_fraction": 1.0
+    },
+    {
+      "split": "random_row",
+      "fold": 5,
+      "n_train_compounds": 60,
+      "n_test_compounds": 35,
+      "n_overlapping_test_compounds": 35,
+      "test_compound_overlap_fraction": 1.0,
+      "n_test_rows": 48,
+      "n_test_rows_from_seen_compounds": 48,
+      "test_rows_from_seen_compounds_fraction": 1.0
+    },
+    {
+      "split": "entity_grouped",
+      "fold": 1,
+      "n_train_compounds": 48,
+      "n_test_compounds": 12,
+      "n_overlapping_test_compounds": 0,
+      "test_compound_overlap_fraction": 0.0,
+      "n_test_rows": 48,
+      "n_test_rows_from_seen_compounds": 0,
+      "test_rows_from_seen_compounds_fraction": 0.0
+    },
+    {
+      "split": "entity_grouped",
+      "fold": 2,
+      "n_train_compounds": 48,
+      "n_test_compounds": 12,
+      "n_overlapping_test_compounds": 0,
+      "test_compound_overlap_fraction": 0.0,
+      "n_test_rows": 48,
+      "n_test_rows_from_seen_compounds": 0,
+      "test_rows_from_seen_compounds_fraction": 0.0
+    },
+    {
+      "split": "entity_grouped",
+      "fold": 3,
+      "n_train_compounds": 48,
+      "n_test_compounds": 12,
+      "n_overlapping_test_compounds": 0,
+      "test_compound_overlap_fraction": 0.0,
+      "n_test_rows": 48,
+      "n_test_rows_from_seen_compounds": 0,
+      "test_rows_from_seen_compounds_fraction": 0.0
+    },
+    {
+      "split": "entity_grouped",
+      "fold": 4,
+      "n_train_compounds": 48,
+      "n_test_compounds": 12,
+      "n_overlapping_test_compounds": 0,
+      "test_compound_overlap_fraction": 0.0,
+      "n_test_rows": 48,
+      "n_test_rows_from_seen_compounds": 0,
+      "test_rows_from_seen_compounds_fraction": 0.0
+    },
+    {
+      "split": "entity_grouped",
+      "fold": 5,
+      "n_train_compounds": 48,
+      "n_test_compounds": 12,
+      "n_overlapping_test_compounds": 0,
+      "test_compound_overlap_fraction": 0.0,
+      "n_test_rows": 48,
+      "n_test_rows_from_seen_compounds": 0,
+      "test_rows_from_seen_compounds_fraction": 0.0
+    }
+  ],
+  "diagnostic_rule": {
+    "minimum_permutations": 100,
+    "strong": "random-row AUROC q025 > 0.5 and paired AUROC-gap q025 > 0",
+    "suggestive": "random-row AUROC mean > 0.5 and paired AUROC-gap mean > 0",
+    "not_detected": "the above descriptive criteria were not met",
+    "caution": "Evidence levels are descriptive audit rules, not formal hypothesis tests or proof that all leakage sources are absent."
+  },
+  "interpretation": "High random-row performance after entity-level label permutation indicates identity memorisation. A positive paired random-row minus entity-grouped gap localises the inflation to the row split. Entity-grouped performance estimates transfer to unseen compounds only under the evaluated split and representation."
+}

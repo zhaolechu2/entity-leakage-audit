@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:compound-leakage-audit:report-schema:0.3.0",
+  "title": "Entity-level leakage audit report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "configuration",
+    "input",
+    "five_item_checklist",
+    "permutation_summary",
+    "leakage_diagnostics",
+    "split_overlap_diagnostics",
+    "diagnostic_rule",
+    "interpretation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.3.0"
+    },
+    "configuration": {
+      "type": "object",
+      "required": [
+        "compound_id",
+        "smiles",
+        "label",
+        "n_splits",
+        "n_permutations",
+        "fingerprint_bits",
+        "fingerprint_radius",
+        "seed"
+      ],
+      "properties": {
+        "compound_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "smiles": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n_splits": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "n_permutations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fingerprint_bits": {
+          "type": "integer",
+          "minimum": 8
+        },
+        "fingerprint_radius": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seed": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "n_rows",
+        "n_compounds",
+        "rows_per_compound_median"
+      ],
+      "properties": {
+        "n_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_compounds": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "rows_per_compound_median": {
+          "type": "number",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "five_item_checklist": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "item",
+          "status",
+          "executed"
+        ],
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "executed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "permutation_summary": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "representation",
+          "split",
+          "auroc_mean",
+          "auroc_sd"
+        ],
+        "properties": {
+          "representation": {
+            "enum": [
+              "identity",
+              "structure"
+            ]
+          },
+          "split": {
+            "enum": [
+              "random_row",
+              "entity_grouped"
+            ]
+          },
+          "auroc_mean": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "auroc_sd": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "leakage_diagnostics": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/leakageDiagnostic"
+      }
+    },
+    "split_overlap_diagnostics": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/overlapDiagnostic"
+      }
+    },
+    "diagnostic_rule": {
+      "type": "object",
+      "required": [
+        "minimum_permutations",
+        "strong",
+        "suggestive",
+        "not_detected",
+        "caution"
+      ],
+      "properties": {
+        "minimum_permutations": {
+          "type": "integer",
+          "minimum": 100
+        },
+        "strong": {
+          "type": "string"
+        },
+        "suggestive": {
+          "type": "string"
+        },
+        "not_detected": {
+          "type": "string"
+        },
+        "caution": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "interpretation": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "interval01": {
+      "type": "object",
+      "required": [
+        "mean",
+        "sd",
+        "q025",
+        "q975"
+      ],
+      "properties": {
+        "mean": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "sd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q025": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "q975": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "intervalGap": {
+      "type": "object",
+      "required": [
+        "mean",
+        "sd",
+        "q025",
+        "q975"
+      ],
+      "properties": {
+        "mean": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "sd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q025": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "q975": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "leakageDiagnostic": {
+      "type": "object",
+      "required": [
+        "representation",
+        "n_paired_permutations",
+        "random_row_auroc",
+        "entity_grouped_auroc",
+        "random_minus_grouped_auroc_gap",
+        "leakage_evidence",
+        "leakage_flag"
+      ],
+      "properties": {
+        "representation": {
+          "enum": [
+            "identity",
+            "structure"
+          ]
+        },
+        "n_paired_permutations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "random_row_auroc": {
+          "$ref": "#/$defs/interval01"
+        },
+        "entity_grouped_auroc": {
+          "$ref": "#/$defs/interval01"
+        },
+        "random_minus_grouped_auroc_gap": {
+          "$ref": "#/$defs/intervalGap"
+        },
+        "leakage_evidence": {
+          "enum": [
+            "strong",
+            "suggestive",
+            "not_detected",
+            "insufficient_permutations"
+          ]
+        },
+        "leakage_flag": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "overlapDiagnostic": {
+      "type": "object",
+      "required": [
+        "split",
+        "fold",
+        "n_train_compounds",
+        "n_test_compounds",
+        "n_overlapping_test_compounds",
+        "test_compound_overlap_fraction",
+        "n_test_rows",
+        "n_test_rows_from_seen_compounds",
+        "test_rows_from_seen_compounds_fraction"
+      ],
+      "properties": {
+        "split": {
+          "enum": [
+            "random_row",
+            "entity_grouped"
+          ]
+        },
+        "fold": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_train_compounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_test_compounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_overlapping_test_compounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "test_compound_overlap_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "n_test_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_test_rows_from_seen_compounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "test_rows_from_seen_compounds_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

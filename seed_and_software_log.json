@@ -1,0 +1,11 @@
+{
+  "master_seed": 20261030,
+  "heldout_bootstrap_replicates": 5000,
+  "training_refit_bootstrap_replicates": 300,
+  "software": {
+    "numpy": "2.5.3",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.9.1",
+    "rdkit": "2026.09.1"
+  }
+}

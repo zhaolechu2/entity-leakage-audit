@@ -1,0 +1,10 @@
+anndata==0.13.4
+h5py==3.16.0
+matplotlib==3.11.2
+numpy==2.5.3
+pandas==2.3.3
+rdkit==2026.9.1
+scikit-learn==1.9.1
+scipy==1.18.1
+seaborn==0.13.2
+statsmodels==0.15.0

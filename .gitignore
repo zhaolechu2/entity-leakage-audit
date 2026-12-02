@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.benchmarks/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+tmp/
+example_audit_output/
+

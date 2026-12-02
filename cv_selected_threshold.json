@@ -1,0 +1,12 @@
+{
+  "cv_selected_youden_threshold": 0.47723481268111895,
+  "training_oof_auroc": 0.6882606253510579,
+  "heldout_balanced_accuracy": 0.6990740740740741,
+  "heldout_mcc": 0.39814814814814814,
+  "heldout_sensitivity": 0.8148148148148148,
+  "heldout_specificity": 0.5833333333333334,
+  "heldout_tp": 22,
+  "heldout_fp": 5,
+  "heldout_tn": 7,
+  "heldout_fn": 5
+}

@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated article and this software release."
+title: "Entity Leakage Audit"
+type: software
+version: 0.3.0
+date-released: 2026-12-02
+license: BSD-3-Clause
+authors:
+  - family-names: Lu
+    given-names: Jingjing
+  - family-names: Chu
+    given-names: Zhaole
+  - family-names: Liu
+    given-names: Biying
+  - family-names: Lu
+    given-names: Shizhen
+  - family-names: Zhang
+    given-names: Jiayi
+  - family-names: Cheng
+    given-names: Anqi
+  - family-names: Liu
+    given-names: Jiaren
+  - family-names: Xing
+    given-names: Wanqun
+  - family-names: Xu
+    given-names: Bin
+keywords:
+  - chemical informatics
+  - data leakage
+  - repeated measures
+  - toxicogenomics
+  - validation

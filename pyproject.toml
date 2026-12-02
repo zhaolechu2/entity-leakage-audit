@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "entity-leakage-audit"
+version = "0.3.0"
+description = "Entity-level permutation audit for repeated-measure chemical prediction datasets"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Jingjing Lu" },
+  { name = "Zhaole Chu" },
+  { name = "Biying Liu" },
+  { name = "Shizhen Lu" },
+  { name = "Jiayi Zhang" },
+  { name = "Anqi Cheng" },
+  { name = "Jiaren Liu" },
+  { name = "Wanqun Xing" },
+  { name = "Bin Xu" },
+]
+dependencies = [
+  "numpy==2.5.3",
+  "pandas==2.3.3",
+  "rdkit==2026.9.1",
+  "scikit-learn==1.9.1",
+]
+
+[project.scripts]
+entity-leakage-audit = "audit_checklist:_cli"
+
+[tool.setuptools]
+py-modules = ["audit_checklist"]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+python_files = ["test_audit_checklist.py"]
