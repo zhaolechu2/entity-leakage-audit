@@ -5,6 +5,8 @@ type: software
 version: 0.3.0
 date-released: 2026-12-02
 license: BSD-3-Clause
+repository-code: "https://github.com/zhaolechu2/entity-leakage-audit"
+url: "https://github.com/zhaolechu2/entity-leakage-audit"
 authors:
   - family-names: Lu
     given-names: Jingjing
