@@ -3,6 +3,7 @@
 anndata==0.13.4
 annotated-types==0.8.0
 array-api-compat==1.16.0
+attrs==26.1.0
 cloudpickle==3.1.2
 colorama==0.4.6
 contourpy==1.4.0
@@ -14,6 +15,8 @@ google-crc32c==1.9.0
 h5py==3.16.0
 iniconfig==2.3.1
 interface_meta==2.0.1
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
 joblib==1.6.0
 kiwisolver==1.5.1
 legacy-api-wrap==1.5
@@ -40,11 +43,14 @@ python-dotenv==1.2.4
 pytz==2026.6
 PyYAML==6.0.3
 rdkit==2026.9.1
+referencing==0.37.0
+rpds-py==2026.9.1
 scikit-learn==1.9.1
 scipy==1.18.1
 scverse-misc==0.1.8
 seaborn==0.13.2
 session-info2==0.4.2
+setuptools==80.10.2
 statsmodels==0.15.0
 threadpoolctl==3.8.0
 typing-inspection==0.4.5

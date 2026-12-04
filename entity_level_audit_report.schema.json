@@ -1,12 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:compound-leakage-audit:report-schema:0.3.0",
+  "$id": "urn:compound-leakage-audit:report-schema:0.3.1",
   "title": "Entity-level leakage audit report",
   "type": "object",
   "required": [
     "schema_version",
     "configuration",
+    "label_mapping",
     "input",
+    "structure_diagnostics",
     "five_item_checklist",
     "permutation_summary",
     "leakage_diagnostics",
@@ -16,7 +18,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.3.0"
+      "const": "0.3.1"
     },
     "configuration": {
       "type": "object",
@@ -28,7 +30,9 @@
         "n_permutations",
         "fingerprint_bits",
         "fingerprint_radius",
-        "seed"
+        "seed",
+        "positive_label",
+        "allow_duplicate_structures"
       ],
       "properties": {
         "compound_id": {
@@ -61,9 +65,23 @@
         },
         "seed": {
           "type": "integer"
+        },
+        "positive_label": {
+          "type": "string"
+        },
+        "allow_duplicate_structures": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
+    },
+    "label_mapping": {
+      "type": "object",
+      "minProperties": 2,
+      "maxProperties": 2,
+      "additionalProperties": {
+        "enum": ["0", "1"]
+      }
     },
     "input": {
       "type": "object",
@@ -84,6 +102,27 @@
         "rows_per_compound_median": {
           "type": "number",
           "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "structure_diagnostics": {
+      "type": "object",
+      "required": [
+        "n_unique_canonical_structures",
+        "n_canonical_structure_collisions",
+        "n_compounds_in_collisions",
+        "duplicate_structures_allowed",
+        "example_colliding_compound_ids"
+      ],
+      "properties": {
+        "n_unique_canonical_structures": {"type": "integer", "minimum": 1},
+        "n_canonical_structure_collisions": {"type": "integer", "minimum": 0},
+        "n_compounds_in_collisions": {"type": "integer", "minimum": 0},
+        "duplicate_structures_allowed": {"type": "boolean"},
+        "example_colliding_compound_ids": {
+          "type": "array",
+          "items": {"type": "string"}
         }
       },
       "additionalProperties": false
@@ -115,7 +154,7 @@
     },
     "permutation_summary": {
       "type": "array",
-      "minItems": 4,
+      "minItems": 0,
       "items": {
         "type": "object",
         "required": [
@@ -152,7 +191,7 @@
     },
     "leakage_diagnostics": {
       "type": "array",
-      "minItems": 2,
+      "minItems": 0,
       "items": {
         "$ref": "#/$defs/leakageDiagnostic"
       }

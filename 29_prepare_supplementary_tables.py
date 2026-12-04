@@ -204,7 +204,8 @@ multiseed=csv('phase12_protocol_validation/synthetic_multiseed_stability.csv')
 scale=csv('phase12_protocol_validation/software_scale_benchmark.csv')
 schema_fields=pd.DataFrame([
  ['schema_version','string','Report schema identifier'],['configuration','object','Column mapping, split, permutation, fingerprint, and seed settings'],
- ['input','object','Row count, compound count, and repeated-row summary'],['five_item_checklist','array','Execution status for the five audit steps'],
+ ['label_mapping','object','Original binary labels mapped explicitly to 0 and 1'],['input','object','Row count, compound count, and repeated-row summary'],
+ ['structure_diagnostics','object','Canonical-structure counts and cross-ID collision diagnostics'],['five_item_checklist','array','Execution status for the five audit steps'],
  ['permutation_summary','array','Representation- and split-specific permutation summaries'],['leakage_diagnostics','array','Paired intervals, gap, and descriptive evidence category'],
  ['split_overlap_diagnostics','array','Fold-specific compound overlap and test-row exposure to training compounds'],
  ['diagnostic_rule','object','Thresholds and interpretation caution'],['interpretation','string','Human-readable boundary statement'],
@@ -215,6 +216,8 @@ schema_excerpt=pd.DataFrame([
  ['n_rows',schema_excerpt_json['input']['n_rows']],
  ['n_compounds',schema_excerpt_json['input']['n_compounds']],
  ['rows_per_compound_median',schema_excerpt_json['input']['rows_per_compound_median']],
+ ['positive_label',next(k for k,v in schema_excerpt_json['label_mapping'].items() if v=='1')],
+ ['canonical_structure_collisions',schema_excerpt_json['structure_diagnostics']['n_canonical_structure_collisions']],
  ['identity_evidence',schema_excerpt_json['representations'][0]['leakage_evidence']],
  ['structure_evidence',schema_excerpt_json['representations'][1]['leakage_evidence']],
  ['random_row_test_compound_overlap',schema_excerpt_json['split_overlap'][0]['mean_test_compound_overlap_fraction']],
@@ -224,7 +227,7 @@ schema_excerpt=pd.DataFrame([
 sheets.append({'name':'S19 Software validation','sections':[
     section('Supplementary Table S19A. Multi-seed synthetic stability','Ten balanced 60-compound synthetic datasets, each with 240 repeated rows and 200 compound-level permutations. Labels were independently shuffled for every seed. Random-row and paired-gap empirical percentiles are displayed for every seed.',['phase12_protocol_validation/synthetic_multiseed_stability.csv'],multiseed),
     section('Supplementary Table S19B. Scale benchmark','Illustrative single-process wall time and Python-traced peak memory. The 100,000-row result covers input validation only; the full modelling benchmark used 10,000 rows and five permutations. Hardware and software environments affect timings.',['phase12_protocol_validation/software_scale_benchmark.csv'],scale),
-    section('Supplementary Table S19C. Machine-readable report schema','Required top-level fields for schema version 0.3.0. The complete strict Draft 2020-12 JSON Schema is distributed with the peer-review code package.',['phase12_protocol_validation/entity_level_audit_report.schema.json'],schema_fields),
+    section('Supplementary Table S19C. Machine-readable report schema','Required top-level fields for schema version 0.3.1. The complete strict Draft 2020-12 JSON Schema is installed with the software and distributed with the peer-review code package.',['phase12_protocol_validation/entity_level_audit_report.schema.json'],schema_fields),
     section('Supplementary Table S19D. Schema-validated example excerpt','Minimal field-value excerpt from the 60-compound synthetic report. The complete example JSON is supplied with the code package and passed Draft 2020-12 validation.',['phase12_protocol_validation/schema_validated_example_report.json','phase12_protocol_validation/schema_example_excerpt.json'],schema_excerpt)]})
 
 chirality=csv('phase13_chemical_sensitivity/fingerprint_chirality_sensitivity_summary.csv')

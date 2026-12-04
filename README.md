@@ -1,5 +1,12 @@
 # Compound-level permutation audit
 
+Archived v0.3.0 release: https://doi.org/10.5281/zenodo.24740114
+
+The current source tree is the v0.3.1 release candidate. It adds explicit
+positive-class handling, canonical-structure collision checks, and runtime
+JSON Schema validation. Its version-specific DOI should replace the v0.3.0
+DOI above after the v0.3.1 GitHub release is archived.
+
 `audit_checklist.py` implements the paper's hierarchy-preserving negative
 control for repeated-condition chemical tables. DILImap, Open TG-GATEs, and
 DrugMatrix are demonstrations and are not software dependencies. In the API,
@@ -18,6 +25,13 @@ python -m pip install .
 This installs the `entity-leakage-audit` command and the `audit_checklist`
 Python module.
 
+To run the distributed regression tests and synthetic example, install the
+test extra instead:
+
+```bash
+python -m pip install ".[test]"
+```
+
 ## Python API
 
 ```python
@@ -28,6 +42,7 @@ metrics, report = run_entity_level_permutation_audit(
     compound_id="compound",
     smiles="smiles",
     label="toxicity",
+    positive_label="toxic",  # omit only when labels are encoded as 0 and 1
 )
 ```
 
@@ -39,6 +54,7 @@ python audit_checklist.py \
   --compound-id compound \
   --smiles smiles \
   --label toxicity \
+  --positive-label toxic \
   --output audit_report
 ```
 
@@ -46,15 +62,23 @@ After installation, the equivalent console command is:
 
 ```bash
 entity-leakage-audit --input repeated_measure_data.csv --compound-id compound \
-  --smiles smiles --label toxicity --output audit_report
+  --smiles smiles --label toxicity --positive-label toxic --output audit_report
 ```
 
 The command writes `entity_level_audit_metrics.csv` and
 `entity_level_audit_report.json`. Labels must be binary and constant within a
-compound. SMILES must also be constant within a compound. The compound is the
-scoring unit under both random-row and compound-grouped evaluation.
+compound. For labels other than numeric 0/1, `positive_label` or
+`--positive-label` is required; the resolved mapping is written to the report.
+SMILES are canonicalized before validation. By default, one canonical
+structure cannot occur under multiple compound IDs, because that would allow
+the same chemistry to cross grouped folds. A documented sensitivity analysis
+may override this check with `allow_duplicate_structures=True` or
+`--allow-duplicate-structures`; all collisions are then reported. The compound
+is the scoring unit under both random-row and compound-grouped evaluation.
 
-The report conforms to `entity_level_audit_report.schema.json`. The schema
+The report conforms to `entity_level_audit_report.schema.json`, which is
+installed with the package. The CLI validates every report before writing it;
+Python users can call `validate_report(report)`. The schema
 defines required top-level metadata, representation-specific permutation
 summaries, paired split contrasts, evidence categories, class support, and
 execution status.
@@ -87,7 +111,7 @@ threshold and does not make empirical 2.5th percentiles exact. The distributed
 multi-seed stability experiment and the API/CLI default therefore use 200
 permutations per seed.
 
-## Reproduce the packaged software checks
+## Quick reproducibility check (no external datasets required)
 
 ```bash
 python run_analysis.py
@@ -103,12 +127,11 @@ peer-review archive.
 
 ## Public repository and archival release
 
-Use the contents of this directory as the repository root. Do not upload the
-parent journal-submission directory. Before release, add the final GitHub URL
-to `CITATION.cff`, create a versioned GitHub release (recommended tag:
-`v0.3.0`), and archive that release in Zenodo. Cite the version-specific DOI
-in the manuscript so the reviewed code remains recoverable even if the main
-branch changes later.
+The public repository is https://github.com/zhaolechu2/entity-leakage-audit.
+Version 0.3.0 is permanently archived at the DOI above. For v0.3.1, publish a
+GitHub release from the tested source tree and archive that release through the
+existing Zenodo integration. Cite the new version-specific DOI in the final
+manuscript so the reviewed code remains recoverable if the main branch changes.
 
 The self-contained software checks and synthetic example require no external
 data. Reproducing the three article applications additionally requires the
@@ -126,7 +149,7 @@ pytest -q test_audit_checklist.py
 `45_software_protocol_validation.py` adds ten-seed, 200-permutation synthetic stability tests
 and illustrative scale benchmarks. In the recorded single-process run, a full
 audit of 1,000 compounds and 10,000 rows with five permutations required about
-42.8 seconds and 284 MB of Python-traced peak memory; input validation alone
+41.9 seconds and 284 MB of Python-traced peak memory; input validation alone
 processed 10,000 compounds and 100,000 rows in about 0.03 seconds and 12.5 MB.
 Timings depend on hardware, software versions, estimator, and permutation
 count and are not performance guarantees.

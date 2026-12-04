@@ -1,5 +1,5 @@
 {
-  "verified_at": "2026-11-24",
+  "verified_at": "2026-12-03",
   "platform": "Windows 64-bit",
   "python": "3.12.14",
   "top_level_lock": "requirements-lock.txt",
@@ -11,8 +11,8 @@
   },
   "clean_environment_verification": {
     "installation": "passed",
-    "local_package_build_and_install": "passed (entity-leakage-audit 0.3.0 source regression)",
-    "unit_tests": "10 passed (including input and edge-case validation)",
+    "local_package_build_and_install": "passed (entity-leakage-audit 0.3.1 release candidate)",
+    "unit_tests": "12 passed (including label direction, canonical collisions, schema, and split overlap)",
     "example_api_run": "passed",
     "source_cli_smoke_test": "passed",
     "installed_console_entry_smoke_test": "passed"
@@ -20,9 +20,9 @@
   "protocol_validation": {
     "synthetic_seeds": 10,
     "paired_permutations_per_seed": 200,
-    "schema_version": "0.3.0",
+    "schema_version": "0.3.1",
     "json_schema_draft": "2020-12",
     "schema_example_validation": "passed"
   },
-  "notes": "The dependency environment was independently verified on 2026-11-10. Ten unit and edge-case tests passed again on 2026-11-24 after adding fold-level split-overlap diagnostics, raising the descriptive tail-interval minimum to 100 permutations, and introducing strict report schema version 0.3.0. The multi-seed stability analysis uses 200 paired permutations per seed and the example report passes Draft 2020-12 schema validation. The resolved environment is frozen separately for exact reconstruction."
+  "notes": "The dependency environment was independently verified on 2026-11-10. Version 0.3.1 adds explicit positive-label mapping, canonical-structure collision diagnostics, a packaged Draft 2020-12 schema, and runtime schema validation. Thirteen tests passed on 2026-12-04. The multi-seed stability analysis uses 200 paired permutations per seed. The resolved environment is frozen separately for exact reconstruction."
 }

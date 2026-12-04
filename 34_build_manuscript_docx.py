@@ -152,6 +152,8 @@ def markdown_to_docx(md_path, out_path, append_md_path=None):
     doc.core_properties.title = lines[0].lstrip('# ')
     doc.core_properties.subject = 'Journal of Cheminformatics manuscript draft'
     doc.core_properties.author = ''
+    doc.core_properties.last_modified_by = ''
+    doc.core_properties.comments = ''
     doc.save(out_path)
 
 
@@ -181,6 +183,8 @@ def cover_letter(md_path, out_path):
         add_inline(p, raw)
     doc.core_properties.title = 'Cover letter'
     doc.core_properties.author = ''
+    doc.core_properties.last_modified_by = ''
+    doc.core_properties.comments = ''
     doc.save(out_path)
 
 

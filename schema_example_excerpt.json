@@ -1,9 +1,18 @@
 {
-  "schema_version": "0.3.0",
+  "schema_version": "0.3.1",
   "input": {
     "n_rows": 240,
     "n_compounds": 60,
     "rows_per_compound_median": 4.0
+  },
+  "label_mapping": {
+    "0": "0",
+    "1": "1"
+  },
+  "structure_diagnostics": {
+    "n_unique_canonical_structures": 60,
+    "n_canonical_structure_collisions": 0,
+    "n_compounds_in_collisions": 0
   },
   "representations": [
     {

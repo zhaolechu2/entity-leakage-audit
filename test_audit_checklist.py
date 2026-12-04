@@ -1,7 +1,15 @@
+import json
+import sys
+
 import pandas as pd
 import pytest
 
-from audit_checklist import permute_labels_once_per_entity, run_entity_level_permutation_audit
+from audit_checklist import (
+    _cli,
+    permute_labels_once_per_entity,
+    run_entity_level_permutation_audit,
+    validate_report,
+)
 
 
 def synthetic_data():
@@ -33,7 +41,10 @@ def test_public_api_emits_metrics_and_checklist():
     assert len(report["five_item_checklist"]) == 5
     assert all(item["executed"] for item in report["five_item_checklist"])
     assert all("pass" not in item for item in report["five_item_checklist"])
-    assert report["schema_version"] == "0.3.0"
+    assert report["schema_version"] == "0.3.1"
+    assert report["label_mapping"] == {"0": "0", "1": "1"}
+    assert report["structure_diagnostics"]["n_canonical_structure_collisions"] == 0
+    validate_report(report)
     assert {d["representation"] for d in report["leakage_diagnostics"]} == {"identity", "structure"}
     assert all(d["n_paired_permutations"] == 20 for d in report["leakage_diagnostics"])
     assert all(d["leakage_evidence"] == "insufficient_permutations" for d in report["leakage_diagnostics"])
@@ -59,8 +70,34 @@ def test_conflicting_labels_within_compound_are_rejected():
 def test_conflicting_smiles_within_compound_are_rejected():
     df = synthetic_data()
     df.loc[df.compound.eq("C00"), "smiles"] = ["CCO", "CCN", "CCO"]
-    with pytest.raises(ValueError, match="one SMILES"):
+    with pytest.raises(ValueError, match="one canonical structure"):
         run_entity_level_permutation_audit(df, "compound", "smiles", "label")
+
+
+def test_string_labels_require_and_record_positive_class():
+    df = synthetic_data()
+    df["label"] = df["label"].map({0: "No DILI", 1: "DILI"})
+    with pytest.raises(ValueError, match="positive_label is required"):
+        run_entity_level_permutation_audit(df, "compound", "smiles", "label", n_permutations=0)
+    _, report = run_entity_level_permutation_audit(
+        df, "compound", "smiles", "label", positive_label="DILI", n_permutations=0
+    )
+    assert report["label_mapping"] == {"No DILI": "0", "DILI": "1"}
+    validate_report(report)
+
+
+def test_duplicate_canonical_structures_are_rejected_or_reported():
+    df = synthetic_data()
+    df.loc[df.compound.eq("C01"), "smiles"] = "C(C)O"
+    with pytest.raises(ValueError, match="Canonical structures must not occur"):
+        run_entity_level_permutation_audit(df, "compound", "smiles", "label", n_permutations=0)
+    _, report = run_entity_level_permutation_audit(
+        df, "compound", "smiles", "label", n_permutations=0,
+        allow_duplicate_structures=True,
+    )
+    assert report["structure_diagnostics"]["n_canonical_structure_collisions"] == 1
+    assert report["structure_diagnostics"]["n_compounds_in_collisions"] == 2
+    validate_report(report)
 
 
 def test_nonbinary_labels_are_rejected():
@@ -102,4 +139,34 @@ def test_output_schema_and_permutation_count_are_stable():
     )
     assert set(["label_status", "permutation", "representation", "split", "auroc", "brier"]).issubset(metrics.columns)
     assert sorted(metrics.loc[metrics.label_status.eq("entity_permuted"), "permutation"].unique()) == [1, 2, 3]
-    assert report["schema_version"] == "0.3.0"
+    assert report["schema_version"] == "0.3.1"
+    validate_report(report)
+
+
+def test_cli_records_positive_class_and_writes_valid_report(tmp_path, monkeypatch):
+    frame = synthetic_data()
+    frame["label"] = frame["label"].map({0: "No DILI", 1: "DILI"})
+    input_path = tmp_path / "input.csv"
+    output_path = tmp_path / "output"
+    frame.to_csv(input_path, index=False)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "entity-leakage-audit",
+            "--input", str(input_path),
+            "--compound-id", "compound",
+            "--smiles", "smiles",
+            "--label", "label",
+            "--positive-label", "DILI",
+            "--output", str(output_path),
+            "--n-splits", "3",
+            "--n-permutations", "1",
+        ],
+    )
+    _cli()
+    report = json.loads((output_path / "entity_level_audit_report.json").read_text(encoding="utf-8"))
+    assert report["label_mapping"] == {"No DILI": "0", "DILI": "1"}
+    assert all(row["auroc_sd"] == 0.0 for row in report["permutation_summary"])
+    assert (output_path / "entity_level_audit_metrics.csv").is_file()
+    validate_report(report)

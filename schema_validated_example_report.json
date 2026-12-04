@@ -1,19 +1,32 @@
 {
-  "schema_version": "0.3.0",
+  "schema_version": "0.3.1",
   "configuration": {
-    "compound_id": "compound_id",
+    "compound_id": "compound",
     "smiles": "smiles",
-    "label": "label",
+    "label": "toxicity",
     "n_splits": 5,
     "n_permutations": 200,
     "fingerprint_bits": 2048,
     "fingerprint_radius": 2,
-    "seed": 20261030
+    "seed": 20261030,
+    "positive_label": "1",
+    "allow_duplicate_structures": false
+  },
+  "label_mapping": {
+    "0": "0",
+    "1": "1"
   },
   "input": {
     "n_rows": 240,
     "n_compounds": 60,
     "rows_per_compound_median": 4.0
+  },
+  "structure_diagnostics": {
+    "n_unique_canonical_structures": 60,
+    "n_canonical_structure_collisions": 0,
+    "n_compounds_in_collisions": 0,
+    "duplicate_structures_allowed": false,
+    "example_colliding_compound_ids": []
   },
   "five_item_checklist": [
     {

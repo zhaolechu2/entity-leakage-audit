@@ -5,7 +5,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from audit_checklist import run_entity_level_permutation_audit
+from audit_checklist import run_entity_level_permutation_audit, validate_report
 
 
 # A deliberately generic balanced example. Labels are assigned independently of
@@ -31,8 +31,9 @@ metrics, report = run_entity_level_permutation_audit(
     smiles="smiles",
     label="toxicity",
     n_splits=5,
-    n_permutations=20,
+    n_permutations=200,
 )
+validate_report(report)
 
 out = Path(__file__).resolve().parent / "example_audit_output"
 out.mkdir(exist_ok=True)

@@ -28,7 +28,7 @@ def s1():
     fig,axs=plt.subplots(1,3,figsize=(9.2,3.3),gridspec_kw={'wspace':.58,'width_ratios':[1.22,1.10,.82]})
     ax=axs[0]; panel(ax,'A'); y=np.arange(len(layers)); ax.barh(y,layers.n_compounds,color=BLUE); ax.set_yticks(y,layers.data_layer); ax.invert_yaxis(); ax.set_xlabel('Compounds'); title(ax,'Available DILImap data layers'); ax.grid(axis='x',color=LIGHT)
     ax=axs[1]; panel(ax,'B'); y=np.arange(len(ints)); ax.barh(y,ints.n_compounds,color=TEAL); ax.set_yticks(y,ints['set'].str.replace('_',' ')); ax.invert_yaxis(); ax.set_xlabel('Compounds'); title(ax,'Compound intersections'); ax.grid(axis='x',color=LIGHT)
-    ax=axs[2]; panel(ax,'C'); x=np.arange(len(cov)); bars=ax.bar(x,cov.structure_coverage*100,color=[BLUE,ORANGE,TEAL]); ax.set_xticks(x,cov.dataset); ax.set_ylim(85,101); ax.set_ylabel('Structure coverage (%)'); title(ax,'Structure availability'); ax.grid(axis='y',color=LIGHT)
+    ax=axs[2]; panel(ax,'C'); x=np.arange(len(cov)); bars=ax.bar(x,cov.structure_coverage*100,color=[BLUE,ORANGE,TEAL]); ax.set_xticks(x,cov.dataset,rotation=18,ha='right'); ax.tick_params(axis='x',labelsize=6.3); ax.set_ylim(85,101); ax.set_ylabel('Structure coverage (%)'); title(ax,'Structure availability'); ax.grid(axis='y',color=LIGHT)
     for b,r in zip(bars,cov.itertuples()): ax.text(b.get_x()+b.get_width()/2,r.structure_coverage*100+.35,f'{r.n_with_structure}/{r.n_compounds}',ha='center',fontsize=7)
     save(fig,'S1_data_inventory')
 
@@ -265,7 +265,8 @@ def s7_composite():
     ax=axs[1,0]; panel(ax,'C'); z=origin[origin.benchmark.str.contains('TG-GATEs')].groupby('representation',as_index=False).auroc.mean()
     for i,r in enumerate(z.itertuples()):
         c=TEAL if r.representation=='expression' else PURPLE; ax.plot([.5,r.auroc],[i,i],color='#C7D0D8',lw=1.2); ax.scatter(r.auroc,i,s=42,color=c,zorder=3)
-    ax.axvline(.5,color=GREY,ls='--',lw=.8); ax.set_yticks(range(len(z)),z.representation.str.replace('_',' ')); ax.set_xlabel('Dataset-origin AUROC'); ax.set_xlim(.45,1.02); ax.grid(axis='x',color=LIGHT)
+    ax.axvline(.5,color=GREY,ls='--',lw=.8); ax.set_yticks(range(len(z)),['TG-GATEs vs DrugMatrix\n'+x.replace('_',' ').capitalize() for x in z.representation]); ax.set_xlabel('Dataset-origin AUROC'); ax.set_xlim(.45,1.02); ax.grid(axis='x',color=LIGHT)
+    for i,r in enumerate(z.itertuples()): ax.annotate(f'{r.auroc:.2f}',xy=(r.auroc,i),xytext=(-6,7),textcoords='offset points',ha='right',va='bottom',fontsize=6.2,color=DARK)
     ax=axs[1,1]; panel(ax,'D')
     for window,ls in [('5 d','-'),('all','--')]:
         for ep,c in [('hypertrophy',BLUE),('necrosis',RED)]:

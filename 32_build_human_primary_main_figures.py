@@ -30,8 +30,8 @@ def fig1():
     line='#C5CDD4'; step_blue='#315F91'
 
     def step_header(x,y,w,num,title_text):
-        ax.text(x,y,f'Step {num}',transform=ax.transAxes,fontsize=5.1,weight='normal',color=GREY,va='top')
-        ax.text(x+.043,y,title_text,transform=ax.transAxes,fontsize=6.5,weight='bold',color=DARK,va='top')
+        ax.text(x,y,f'Step {num}',transform=ax.transAxes,fontsize=5.8,weight='normal',color=GREY,va='top')
+        ax.text(x+.047,y,title_text,transform=ax.transAxes,fontsize=7.2,weight='bold',color=DARK,va='top')
         ax.plot([x,x+w],[y-.028,y-.028],transform=ax.transAxes,color=line,lw=.75)
 
     def molecule(x,y,kind=0,color=BLUE,s=.025):
@@ -65,17 +65,17 @@ def fig1():
         ax.add_patch(Rectangle((.055,y-.027),.063,.043,transform=ax.transAxes,fc='white',ec=GREY,lw=.65))
         ax.add_patch(mpl.patches.Ellipse((.0865,y+.016),.063,.020,transform=ax.transAxes,fc='white',ec=GREY,lw=.65))
         ax.add_patch(mpl.patches.Arc((.0865,y-.027),.063,.020,theta1=180,theta2=360,transform=ax.transAxes,ec=GREY,lw=.65))
-        ax.text(.135,y+.004,name,transform=ax.transAxes,va='center',fontsize=6.2,weight='bold',color=DARK)
-        ax.text(.318,y+.004,f'n={n}',transform=ax.transAxes,ha='right',va='center',fontsize=5.3,color=GREY)
-    ax.text(.175,.565,'Repeated experimental rows',transform=ax.transAxes,ha='center',fontsize=5.8,color=GREY)
+        ax.text(.135,y+.004,name,transform=ax.transAxes,va='center',fontsize=6.7,weight='bold',color=DARK)
+        ax.text(.318,y+.004,f'n={n}',transform=ax.transAxes,ha='right',va='center',fontsize=5.8,color=GREY)
+    ax.text(.175,.565,'Repeated experimental rows',transform=ax.transAxes,ha='center',fontsize=6.2,color=GREY)
 
     # Step 2 - representations.
     step_header(.355,.935,.275,2,'Chemical representations')
     molecule(.405,.815,0,NAVY,.026); molecule(.485,.815,1,ORANGE,.026); molecule(.565,.815,2,TEAL,.026)
-    ax.text(.485,.760,'Morgan fingerprints',transform=ax.transAxes,ha='center',fontsize=6.2,weight='bold')
+    ax.text(.485,.760,'Morgan fingerprints',transform=ax.transAxes,ha='center',fontsize=6.7,weight='bold')
     for j,x in enumerate(np.linspace(.390,.585,13)):
         ax.add_patch(Rectangle((x,.700),.010,.030,transform=ax.transAxes,fc=BLUE if j in [0,2,5,6,9,12] else pale_blue,ec=BLUE,lw=.25))
-    ax.text(.485,.640,'Identity control',transform=ax.transAxes,ha='center',fontsize=6.2,weight='bold')
+    ax.text(.485,.640,'Identity control',transform=ax.transAxes,ha='center',fontsize=6.7,weight='bold')
     for j,x in enumerate(np.linspace(.425,.545,7)):
         ax.add_patch(Rectangle((x,.590),.012,.026,transform=ax.transAxes,fc=CYAN if j==3 else 'white',ec=BLUE,lw=.35))
 
@@ -90,8 +90,8 @@ def fig1():
 
     # Step 4 - random-row split with chemically distinct glyphs.
     step_header(.035,.465,.275,4,'Random-row split')
-    ax.text(.175,.375,'Training',transform=ax.transAxes,ha='center',fontsize=5.8,weight='bold',color=BLUE)
-    ax.text(.275,.375,'Test',transform=ax.transAxes,ha='center',fontsize=5.8,weight='bold',color=ORANGE)
+    ax.text(.175,.375,'Training',transform=ax.transAxes,ha='center',fontsize=6.3,weight='bold',color=BLUE)
+    ax.text(.275,.375,'Test',transform=ax.transAxes,ha='center',fontsize=6.3,weight='bold',color=ORANGE)
     for i,y in enumerate([.335,.260,.185,.110]):
         molecule(.075,y,i,[BLUE,TEAL,PURPLE,ORANGE][i],.017)
         # same compound contributes rows to both partitions
@@ -102,8 +102,8 @@ def fig1():
 
     # Step 5 - compound-grouped split.
     step_header(.355,.465,.275,5,'Compound-grouped split')
-    ax.text(.425,.375,'Training compounds',transform=ax.transAxes,ha='center',fontsize=5.7,weight='bold',color=BLUE)
-    ax.text(.570,.375,'Test compounds',transform=ax.transAxes,ha='center',fontsize=5.7,weight='bold',color=ORANGE)
+    ax.text(.425,.375,'Training compounds',transform=ax.transAxes,ha='center',fontsize=6.2,weight='bold',color=BLUE)
+    ax.text(.570,.375,'Test compounds',transform=ax.transAxes,ha='center',fontsize=6.2,weight='bold',color=ORANGE)
     train_pos=[(.395,.330),(.455,.315),(.415,.235),(.475,.175)]
     test_pos=[(.555,.330),(.590,.250),(.545,.165)]
     for i,(x,y) in enumerate(train_pos): molecule(x,y,i,BLUE,.017)
@@ -256,7 +256,7 @@ def fig3():
         ax.text(.62,y,f'{r.compound_overlap*100:.0f}%',transform=ax.transAxes,ha='center',va='center',color=c,weight='bold',fontsize=9)
         ax.text(.88,y,f'{r.row_overlap*100:.0f}%',transform=ax.transAxes,ha='center',va='center',color=c,weight='bold',fontsize=9)
     ax.add_patch(FancyBboxPatch((.03,.08),.58,.13,transform=ax.transAxes,boxstyle='round,pad=.008',fc='#F4F1FA',ec=PURPLE,lw=.8))
-    ax.text(.06,.145,'JSON schema  v0.3.0',transform=ax.transAxes,va='center',color=PURPLE,weight='bold',fontsize=6.8)
+    ax.text(.06,.145,'JSON schema  v0.3.1',transform=ax.transAxes,va='center',color=PURPLE,weight='bold',fontsize=6.8)
     ax.add_patch(FancyBboxPatch((.65,.08),.32,.13,transform=ax.transAxes,boxstyle='round,pad=.008',fc='#F2FAF8',ec=TEAL,lw=.8))
     ax.text(.81,.145,'VALID',transform=ax.transAxes,ha='center',va='center',color=TEAL,weight='bold',fontsize=7.5)
     save(fig,'3_software_validation')

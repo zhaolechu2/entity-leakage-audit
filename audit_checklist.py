@@ -14,11 +14,13 @@ from __future__ import annotations
 import argparse
 import json
 from dataclasses import asdict, dataclass
+from importlib.resources import files
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 import numpy as np
 import pandas as pd
+from jsonschema import Draft202012Validator
 from rdkit import Chem, DataStructs
 from rdkit.Chem import AllChem
 from sklearn.compose import ColumnTransformer
@@ -39,9 +41,31 @@ class AuditConfig:
     fingerprint_bits: int = 2048
     fingerprint_radius: int = 2
     seed: int = 20261030
+    positive_label: str = "1"
+    allow_duplicate_structures: bool = False
 
 
-def _validate_input(df: pd.DataFrame, cfg: AuditConfig) -> pd.DataFrame:
+def _resolve_positive_label(values: list[Any], positive_label: Any | None) -> Any:
+    """Return an unambiguous positive label without silently reversing semantics."""
+    if positive_label is None:
+        if set(values) == {0, 1} or set(values) == {False, True}:
+            return 1
+        raise ValueError(
+            "positive_label is required when labels are not encoded as 0 and 1; "
+            f"observed values were {values}"
+        )
+    direct = [value for value in values if value == positive_label]
+    if len(direct) == 1:
+        return direct[0]
+    text = [value for value in values if str(value) == str(positive_label)]
+    if len(text) == 1:
+        return text[0]
+    raise ValueError(f"positive_label={positive_label!r} did not uniquely match observed labels {values}")
+
+
+def _validate_input(
+    df: pd.DataFrame, cfg: AuditConfig, positive_label: Any | None
+) -> tuple[pd.DataFrame, dict[str, str], dict[str, Any]]:
     required = [cfg.compound_id, cfg.smiles, cfg.label]
     missing = [c for c in required if c not in df.columns]
     if missing:
@@ -53,16 +77,47 @@ def _validate_input(df: pd.DataFrame, cfg: AuditConfig) -> pd.DataFrame:
     if (labels != 1).any():
         bad = labels[labels != 1].index.astype(str).tolist()[:5]
         raise ValueError(f"Each compound must have one propagated label; inconsistent compounds include {bad}")
-    smiles = data.groupby(cfg.compound_id, observed=True)[cfg.smiles].nunique()
-    if (smiles != 1).any():
-        bad = smiles[smiles != 1].index.astype(str).tolist()[:5]
-        raise ValueError(f"Each compound must have one SMILES; inconsistent compounds include {bad}")
-    values = sorted(pd.unique(data[cfg.label]))
+    canonical = []
+    for value in data[cfg.smiles]:
+        mol = Chem.MolFromSmiles(str(value))
+        if mol is None:
+            raise ValueError(f"RDKit could not parse SMILES: {value}")
+        canonical.append(Chem.MolToSmiles(mol, canonical=True, isomericSmiles=True))
+    data["__canonical_smiles"] = canonical
+    structures = data.groupby(cfg.compound_id, observed=True)["__canonical_smiles"].nunique()
+    if (structures != 1).any():
+        bad = structures[structures != 1].index.astype(str).tolist()[:5]
+        raise ValueError(f"Each compound must have one canonical structure; inconsistent compounds include {bad}")
+
+    entity_structures = data[[cfg.compound_id, "__canonical_smiles"]].drop_duplicates()
+    collisions = entity_structures.groupby("__canonical_smiles")[cfg.compound_id].nunique()
+    duplicate_smiles = collisions[collisions > 1].index.tolist()
+    duplicate_entities = entity_structures[
+        entity_structures["__canonical_smiles"].isin(duplicate_smiles)
+    ][cfg.compound_id].astype(str).unique().tolist()
+    if duplicate_smiles and not cfg.allow_duplicate_structures:
+        raise ValueError(
+            "Canonical structures must not occur under multiple compound IDs; "
+            f"colliding compounds include {duplicate_entities[:5]}. "
+            "Use allow_duplicate_structures=True only for a documented sensitivity analysis."
+        )
+
+    values = list(pd.unique(data[cfg.label]))
     if len(values) != 2:
         raise ValueError(f"Binary labels are required; observed values were {values}")
-    mapping = {values[0]: 0, values[1]: 1}
+    positive = _resolve_positive_label(values, positive_label)
+    negative = next(value for value in values if value != positive)
+    mapping = {negative: 0, positive: 1}
     data["__audit_label"] = data[cfg.label].map(mapping).astype(int)
-    return data.reset_index(drop=True)
+    label_mapping = {str(negative): "0", str(positive): "1"}
+    structure_diagnostics = {
+        "n_unique_canonical_structures": int(entity_structures["__canonical_smiles"].nunique()),
+        "n_canonical_structure_collisions": int(len(duplicate_smiles)),
+        "n_compounds_in_collisions": int(len(duplicate_entities)),
+        "duplicate_structures_allowed": bool(cfg.allow_duplicate_structures),
+        "example_colliding_compound_ids": duplicate_entities[:10],
+    }
+    return data.reset_index(drop=True), label_mapping, structure_diagnostics
 
 
 def _morgan(smiles: Iterable[str], radius: int, n_bits: int) -> np.ndarray:
@@ -265,6 +320,8 @@ def run_entity_level_permutation_audit(
     fingerprint_bits: int = 2048,
     fingerprint_radius: int = 2,
     seed: int = 20261030,
+    positive_label: Any | None = None,
+    allow_duplicate_structures: bool = False,
 ) -> tuple[pd.DataFrame, dict]:
     """Run observed-label and entity-level permutation leakage diagnostics.
 
@@ -281,8 +338,13 @@ def run_entity_level_permutation_audit(
         raise ValueError("n_permutations cannot be negative")
     if fingerprint_bits < 8 or fingerprint_radius < 0:
         raise ValueError("fingerprint_bits must be at least 8 and fingerprint_radius cannot be negative")
-    cfg = AuditConfig(compound_id, smiles, label, n_splits, n_permutations, fingerprint_bits, fingerprint_radius, seed)
-    data = _validate_input(df, cfg)
+    cfg = AuditConfig(
+        compound_id, smiles, label, n_splits, n_permutations,
+        fingerprint_bits, fingerprint_radius, seed,
+        str(positive_label if positive_label is not None else 1),
+        allow_duplicate_structures,
+    )
+    data, label_mapping, structure_diagnostics = _validate_input(df, cfg, positive_label)
     groups = data[cfg.compound_id].astype(str)
     y_observed = data["__audit_label"].to_numpy()
     rows = []
@@ -310,16 +372,21 @@ def run_entity_level_permutation_audit(
     summary = perm.groupby(["representation", "split"], as_index=False).agg(
         auroc_mean=("auroc", "mean"), auroc_sd=("auroc", "std")
     )
+    # A single permutation has a defined point estimate but no sample SD.
+    # Report 0.0 rather than the non-standard JSON token NaN.
+    summary["auroc_sd"] = summary["auroc_sd"].fillna(0.0)
     leakage_diagnostics = _leakage_diagnostics(metrics)
     split_overlap_diagnostics = _split_overlap_diagnostics(data, y_observed, cfg, seed)
     report = {
-        "schema_version": "0.3.0",
+        "schema_version": "0.3.1",
         "configuration": asdict(cfg),
+        "label_mapping": label_mapping,
         "input": {
             "n_rows": int(len(data)),
             "n_compounds": int(groups.nunique()),
             "rows_per_compound_median": float(groups.value_counts().median()),
         },
+        "structure_diagnostics": structure_diagnostics,
         "five_item_checklist": [
             {"item": "prediction_unit", "status": "compound", "executed": True},
             {"item": "entity_level_negative_control", "status": "completed", "executed": True},
@@ -346,6 +413,16 @@ def run_entity_level_permutation_audit(
     return metrics, report
 
 
+def validate_report(report: dict) -> None:
+    """Validate an audit report against the schema distributed with the package."""
+    # Reject NaN and infinity before schema validation because they are accepted
+    # by Python's encoder but are not valid JSON values.
+    json.dumps(report, allow_nan=False)
+    schema_path = files("entity_leakage_audit_data").joinpath("entity_level_audit_report.schema.json")
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(report)
+
+
 def _cli() -> None:
     p = argparse.ArgumentParser(description="Audit compound-identity leakage in repeated-measure chemical data")
     p.add_argument("--input", required=True, help="CSV input file")
@@ -356,15 +433,28 @@ def _cli() -> None:
     p.add_argument("--n-splits", type=int, default=5)
     p.add_argument("--n-permutations", type=int, default=200)
     p.add_argument("--seed", type=int, default=20261030)
+    p.add_argument(
+        "--positive-label",
+        help="Value representing the positive class; required unless labels are encoded as 0 and 1",
+    )
+    p.add_argument(
+        "--allow-duplicate-structures", action="store_true",
+        help="Allow one canonical structure under multiple compound IDs and record the collisions",
+    )
     args = p.parse_args()
     metrics, report = run_entity_level_permutation_audit(
         pd.read_csv(args.input), args.compound_id, args.smiles, args.label,
         n_splits=args.n_splits, n_permutations=args.n_permutations, seed=args.seed,
+        positive_label=args.positive_label,
+        allow_duplicate_structures=args.allow_duplicate_structures,
     )
+    validate_report(report)
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
     metrics.to_csv(out / "entity_level_audit_metrics.csv", index=False)
-    (out / "entity_level_audit_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (out / "entity_level_audit_report.json").write_text(
+        json.dumps(report, indent=2, allow_nan=False), encoding="utf-8"
+    )
     print(out.resolve())
 
 

@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the associated article and this software release."
 title: "Entity Leakage Audit"
 type: software
-version: 0.3.0
-date-released: 2026-12-02
+version: 0.3.1
+date-released: 2026-12-04
 license: BSD-3-Clause
 repository-code: "https://github.com/zhaolechu2/entity-leakage-audit"
 url: "https://github.com/zhaolechu2/entity-leakage-audit"
