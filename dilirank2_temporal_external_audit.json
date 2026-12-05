@@ -1,0 +1,45 @@
+{
+  "official_new_records": 300,
+  "resolved_structures": 283,
+  "nonambiguous": 169,
+  "exact_training_overlaps": 0,
+  "eligible_exact_novel": 155,
+  "label_mapping": {
+    "positive": [
+      "vMost-DILI-concern",
+      "vLess-DILI-concern"
+    ],
+    "negative": [
+      "vNo-DILI-concern"
+    ],
+    "excluded": [
+      "Ambiguous-DILI-concern"
+    ]
+  },
+  "strict_label_sensitivity": {
+    "positive": [
+      "vMost-DILI-concern"
+    ],
+    "negative": [
+      "vNo-DILI-concern"
+    ],
+    "excluded": [
+      "vLess-DILI-concern",
+      "Ambiguous-DILI-concern"
+    ]
+  },
+  "training_chemistry_domain": {
+    "single_component": true,
+    "contains_carbon": true,
+    "molecular_weight_range": [
+      114.17299999999999,
+      822.9530000000003
+    ],
+    "heavy_atom_range": [
+      7,
+      59
+    ]
+  },
+  "model": "frozen DILImap Morgan radius 2 / 2048 + scaled balanced logistic regression, C=0.001",
+  "seed": 20261205
+}

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "entity-leakage-audit"
-version = "0.3.1"
+version = "0.3.2"
 description = "Entity-level permutation audit for repeated-measure chemical prediction datasets"
 readme = "README.md"
 requires-python = ">=3.11"

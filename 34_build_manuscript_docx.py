@@ -95,7 +95,7 @@ def add_inline(paragraph, text):
         elif part.startswith('*') and part.endswith('*'):
             r = paragraph.add_run(part[1:-1]); set_font(r, italic=True)
         elif part.startswith('`') and part.endswith('`'):
-            r = paragraph.add_run(part[1:-1]); set_font(r, name='Courier New', size=9.5)
+            r = paragraph.add_run(part[1:-1]); set_font(r, name='Consolas', size=10.5)
         else:
             r = paragraph.add_run(part); set_font(r)
 

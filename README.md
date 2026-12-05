@@ -1,11 +1,22 @@
 # Compound-level permutation audit
 
-Archived v0.3.0 release: https://doi.org/10.5281/zenodo.24740114
+Current archived core release (v0.3.1): https://doi.org/10.5281/zenodo.24809644
 
-The current source tree is the v0.3.1 release candidate. It adds explicit
-positive-class handling, canonical-structure collision checks, and runtime
-JSON Schema validation. Its version-specific DOI should replace the v0.3.0
-DOI above after the v0.3.1 GitHub release is archived.
+This peer-review tree is the v0.3.2 release candidate. It adds the DILIrank
+2.0 temporal stress test and its label-contrast and training-chemistry-domain
+sensitivities without changing the v0.3.1 report schema. A v0.3.2 Zenodo DOI
+will be added after the public release is created.
+
+Version 0.3.1 adds explicit positive-class handling, canonical-structure
+collision checks, runtime JSON Schema validation, and an end-to-end CLI
+regression test.
+
+The v0.3.2 peer-review package also includes the post hoc DILIrank 2.0 temporal
+stress test reported in Supplementary Table S22. The frozen-model script is
+`48_dilirank2_temporal_external_audit.py`; the audit manifest, compound-level
+predictions, and summary are supplied as `dilirank2_temporal_external_*` files.
+These additions evaluate the manuscript model and do not change the v0.3.1
+audit API.
 
 `audit_checklist.py` implements the paper's hierarchy-preserving negative
 control for repeated-condition chemical tables. DILImap, Open TG-GATEs, and
@@ -114,6 +125,7 @@ permutations per seed.
 ## Quick reproducibility check (no external datasets required)
 
 ```bash
+python -m pip install ".[test]"
 python run_analysis.py
 ```
 
@@ -128,10 +140,10 @@ peer-review archive.
 ## Public repository and archival release
 
 The public repository is https://github.com/zhaolechu2/entity-leakage-audit.
-Version 0.3.0 is permanently archived at the DOI above. For v0.3.1, publish a
-GitHub release from the tested source tree and archive that release through the
-existing Zenodo integration. Cite the new version-specific DOI in the final
-manuscript so the reviewed code remains recoverable if the main branch changes.
+The reviewed v0.3.1 core release is permanently archived at
+https://doi.org/10.5281/zenodo.24809644. The v0.3.2 release candidate adds the
+manuscript's DILIrank 2.0 stress test and will receive a version-specific
+Zenodo DOI when it is published.
 
 The self-contained software checks and synthetic example require no external
 data. Reproducing the three article applications additionally requires the

@@ -11,8 +11,8 @@
   },
   "clean_environment_verification": {
     "installation": "passed",
-    "local_package_build_and_install": "passed (entity-leakage-audit 0.3.1 release candidate)",
-    "unit_tests": "12 passed (including label direction, canonical collisions, schema, and split overlap)",
+    "local_package_build_and_install": "passed (entity-leakage-audit 0.3.2 release candidate)",
+    "unit_tests": "13 passed (including label direction, canonical collisions, schema, split overlap, and CLI regression)",
     "example_api_run": "passed",
     "source_cli_smoke_test": "passed",
     "installed_console_entry_smoke_test": "passed"
@@ -24,5 +24,5 @@
     "json_schema_draft": "2020-12",
     "schema_example_validation": "passed"
   },
-  "notes": "The dependency environment was independently verified on 2026-11-10. Version 0.3.1 adds explicit positive-label mapping, canonical-structure collision diagnostics, a packaged Draft 2020-12 schema, and runtime schema validation. Thirteen tests passed on 2026-12-04. The multi-seed stability analysis uses 200 paired permutations per seed. The resolved environment is frozen separately for exact reconstruction."
+  "notes": "The dependency environment was independently verified on 2026-11-10. Version 0.3.2 retains the v0.3.1 report schema and adds the DILIrank 2.0 temporal stress test with label and chemistry-domain sensitivities. Thirteen tests passed on 2026-12-05. The multi-seed stability analysis uses 200 paired permutations per seed. The resolved environment is frozen separately for exact reconstruction."
 }
